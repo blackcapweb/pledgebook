@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pledgebook: promises settled by evidence on GenLayer</title>
+<meta name="description" content="Make a public pledge with a deadline. Anyone can prove it with a web page; GenLayer validators check the page and quote it. Miss the deadline and the pledge breaks on its own.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap row">
+    <a class="brand" href="./"><img src="logo.svg" alt="" width="32" height="32"><span>Pledgebook</span></a>
+    <div class="acct" id="acct" title="Your Studio account">
+      <span class="dot"></span><span id="acctAddr">loading…</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Promises that settle themselves.</h1>
+    <p class="lead">Make a public pledge with a deadline and say where the proof will appear. Anyone can submit a page from that place. GenLayer validators read it, and a pledge counts as kept only if they can quote the proof word for word from the page. No proof by the deadline means the pledge is broken, and anyone can record that.</p>
+    <ol class="how">
+      <li><b>Pledge.</b> Statement, deadline, and the URL prefix where proof must live.</li>
+      <li><b>Prove.</b> Anyone submits a page under that prefix. Validators read it and agree on a verbatim quote.</li>
+      <li><b>Settle.</b> Kept, or broken after the deadline plus grace. Every address builds a public record.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="newPanel">
+    <h2>Make a pledge</h2>
+    <form id="newForm" class="grid">
+      <label>Short id <input name="id" required pattern="[a-z0-9][a-z0-9_.\-]{0,47}" placeholder="acme-v2-release"></label>
+      <label class="wide">Pledge <textarea name="statement" required minlength="10" maxlength="400" rows="2" placeholder="Acme will publish release v2.0.0 of the rocket repository"></textarea></label>
+      <label class="wide">Proof must be under this URL <input name="prefix" required type="url" pattern="https://.*" placeholder="https://github.com/acme/rocket/releases"></label>
+      <label>Deadline (your time) <input name="deadline" required type="datetime-local"></label>
+      <label>Grace period <select name="grace"><option value="0">none</option><option value="86400" selected>1 day</option><option value="259200">3 days</option><option value="604800">7 days</option></select></label>
+      <p class="hint wide">Pick a proof location readers trust. A third-party page (a registry, release index or news site) is stronger evidence than a page you edit yourself.</p>
+      <button class="btn wide" type="submit">Pledge on GenLayer</button>
+    </form>
+  </section>
+
+  <section>
+    <div class="row between">
+      <h2>Pledges</h2>
+      <div class="row gap">
+        <select id="filter"><option value="all">All</option><option value="open">Open</option><option value="kept">Kept</option><option value="broken">Broken</option><option value="mine">Mine</option></select>
+        <button class="btn ghost" id="refresh">Refresh</button>
+      </div>
+    </div>
+    <div id="list" class="list"><p class="muted">Loading pledges from GenLayer…</p></div>
+    <button class="btn ghost" id="more" hidden>Load more</button>
+  </section>
+
+  <section class="panel">
+    <h2>Track record</h2>
+    <form id="recForm" class="row gap">
+      <input name="addr" placeholder="0x… address" pattern="0x[0-9a-fA-F]{40}" required>
+      <button class="btn ghost" type="submit">Look up</button>
+    </form>
+    <p id="recOut" class="muted"></p>
+  </section>
+
+  <section class="panel small">
+    <h2>About</h2>
+    <p>Runs on <a href="https://studio.genlayer.com" target="_blank" rel="noopener">GenLayer Studio</a> (testnet). Contract <a id="cLink" target="_blank" rel="noopener"></a>. Source and tests: <a href="https://github.com/blackcapweb/genlayer-pledge-registry" target="_blank" rel="noopener">contract</a>, <a href="https://github.com/blackcapweb/pledgebook" target="_blank" rel="noopener">this app</a>.</p>
+    <p>Your account is a Studio test key created in this browser and kept in its local storage. It holds no real funds. Studio transactions need no gas from you.</p>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
