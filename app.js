@@ -1,7 +1,7 @@
 import { createClient, createAccount, generatePrivateKey } from "https://esm.sh/genlayer-js@2.2.1";
 import { studionet } from "https://esm.sh/genlayer-js@2.2.1/chains";
 
-const CONTRACT = "0x63eD455D0945287A8400D99cB188Ca9e062B8716";
+const CONTRACT = "0x47Fef47dc1366D1FB356a732976bF245499f5138";
 const EXPLORER = "https://explorer-studio.genlayer.com";
 const PAGE = 20;
 
@@ -98,12 +98,12 @@ function card(p) {
       <button class="btn sm" type="submit">Submit proof</button>
       ${mine ? `<button class="btn ghost sm" type="button" data-wd="${esc(p.id)}">Withdraw</button>` : ""}
     </form>
-    ${ph === "grace" ? '<p class="hint">Grace period: the page must also show a date on or before the deadline.</p>' : ""}`;
+    ${ph === "grace" ? '<p class="hint">Grace period: the proof line itself must carry a full date on or before the deadline, and no later date may sit next to it.</p>' : ""}`;
   } else if (ph === "overdue") {
     actions = `<div class="actions"><button class="btn sm" data-br="${esc(p.id)}">Record as broken</button><span class="hint">Deadline and grace passed with no proof.</span></div>`;
   }
   const proof = p.status === "kept"
-    ? `<div class="quote">“${esc(p.proof_quote)}”${p.proof_date_quote ? ` · dated “${esc(p.proof_date_quote)}”` : ""}<br><a href="${esc(p.proof_url)}" target="_blank" rel="noopener nofollow">${esc(p.proof_url)}</a></div>` : "";
+    ? `<div class="quote">“${esc(p.proof_quote)}”${p.proof_date ? ` · fulfilled ${esc(p.proof_date)} (date read from the page)` : ""}<br><a href="${esc(p.proof_url)}" target="_blank" rel="noopener nofollow">${esc(p.proof_url)}</a></div>` : "";
   return `<article class="card">
     <div class="row between"><h3>${esc(p.statement)}</h3><span class="badge ${badge[0]}">${badge[1]}</span></div>
     <div class="meta">
@@ -112,7 +112,7 @@ function card(p) {
       <span>deadline ${when(p.deadline)} (${rel(p.deadline)})</span>
       ${p.grace_s ? `<span>grace ${Math.round(p.grace_s / 86400)} d</span>` : ""}
       <span>proof under <a href="${esc(p.evidence_prefix)}" target="_blank" rel="noopener nofollow">${esc(p.evidence_prefix)}</a></span>
-      ${p.attempts ? `<span>${p.attempts} failed proof${p.attempts > 1 ? "s" : ""}</span>` : ""}
+      ${p.attempts ? `<span>${p.attempts} failed proof${p.attempts > 1 ? "s" : ""} (never blocks new proof)</span>` : ""}
     </div>${proof}${actions}</article>`;
 }
 
@@ -146,7 +146,7 @@ $("#list").addEventListener("submit", (ev) => {
     const after = await read("get_pledge", [id]);
     if (after.status === "kept") toast(`Kept. Validators agreed on the quote “${esc(after.proof_quote)}”. ${link}`, 12000);
     else if (after.attempts > before.attempts) toast(`Not shown: validators did not find proof on that page. ${link}`, 12000);
-    else toast(`Rejected before checking (URL outside the prefix, window closed or too many attempts). ${link}`, 12000);
+    else toast(`Rejected before checking (URL outside the prefix, or the evidence window is closed). ${link}`, 12000);
     load();
   });
 });
