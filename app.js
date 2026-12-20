@@ -1,7 +1,7 @@
 import { createClient, createAccount, generatePrivateKey } from "https://esm.sh/genlayer-js@2.2.1";
 import { studionet } from "https://esm.sh/genlayer-js@2.2.1/chains";
 
-const CONTRACT = "0x47Fef47dc1366D1FB356a732976bF245499f5138";
+const CONTRACT = "0xC9a7317f29C205BbeD51beaD602E3AC10Fd3De12";
 const EXPLORER = "https://explorer-studio.genlayer.com";
 const PAGE = 20;
 
@@ -98,7 +98,7 @@ function card(p) {
       <button class="btn sm" type="submit">Submit proof</button>
       ${mine ? `<button class="btn ghost sm" type="button" data-wd="${esc(p.id)}">Withdraw</button>` : ""}
     </form>
-    ${ph === "grace" ? '<p class="hint">Grace period: the proof line itself must carry a full date on or before the deadline, and no later date may sit next to it.</p>' : ""}`;
+    ${ph === "grace" ? '<p class="hint">Grace period: the proof line itself must show the fulfilment and its full date, on or before the deadline, with no later date next to it. Validators check that the cited line is really about this pledge.</p>' : ""}`;
   } else if (ph === "overdue") {
     actions = `<div class="actions"><button class="btn sm" data-br="${esc(p.id)}">Record as broken</button><span class="hint">Deadline and grace passed with no proof.</span></div>`;
   }

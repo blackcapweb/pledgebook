@@ -5,7 +5,7 @@
 A web app for public promises that settle themselves on [GenLayer](https://genlayer.com).
 
 1. **Pledge.** Write a statement, a deadline and the URL prefix where proof must appear (for example `https://github.com/acme/rocket/releases`).
-2. **Prove.** Anyone submits a page under that prefix. GenLayer validators each load the page and ask an LLM whether it proves the pledge. A pledge counts as kept only if the validators agree and the quote they cite appears word for word on the page. Proof sent during the grace period must be a single excerpt that carries a full date; the contract parses every date in and around it and accepts only if all are on or before the deadline (the LLM never supplies the date). Failed proofs are counted for display but never block later proof.
+2. **Prove.** Anyone submits a page under that prefix. GenLayer validators each load the page and ask an LLM whether it proves the pledge. A pledge counts as kept only if the validators agree and the quote they cite appears word for word on the page. Proof sent during the grace period must be a single excerpt that carries a full date; the contract parses every date in and around it and accepts only if all are on or before the deadline (the LLM never supplies the date). Every date in the excerpt must be on time, dates inside ISO timestamps count, and an excerpt that cuts through a word or date is refused. Each validator also has its own LLM audit the leader's exact excerpt (does it by itself show the pledge fulfilled, and is its date the fulfilment date?), so an unrelated on-page sentence with a convenient date can never become the stored proof. Failed proofs are counted for display but never block later proof.
 3. **Settle.** Kept pledges store the proof URL and the quote. When the deadline and grace period pass with no proof, anyone can record the pledge as broken. Every address builds a public kept/broken record.
 
 The Intelligent Contract, its tests and the consensus design are in [blackcapweb/genlayer-pledge-registry](https://github.com/blackcapweb/genlayer-pledge-registry).
@@ -14,7 +14,7 @@ The Intelligent Contract, its tests and the consensus design are in [blackcapweb
 
 - Static site: `index.html`, `style.css`, `app.js`, `logo.svg`. No build step and no backend.
 - [`genlayer-js`](https://www.npmjs.com/package/genlayer-js) (loaded as an ES module) reads with `readContract` (`list_pledges`, `pledge_count`, `get_pledge`, `get_record`) and writes with `writeContract` (`make_pledge`, `submit_evidence`, `mark_broken`, `withdraw`), then waits for the `ACCEPTED` receipt.
-- Network: GenLayer Studio (studionet). Contract `0x47Fef47dc1366D1FB356a732976bF245499f5138` ([explorer](https://explorer-studio.genlayer.com/address/0x47Fef47dc1366D1FB356a732976bF245499f5138)).
+- Network: GenLayer Studio (studionet). Contract `0xC9a7317f29C205BbeD51beaD602E3AC10Fd3De12` ([explorer](https://explorer-studio.genlayer.com/address/0xC9a7317f29C205BbeD51beaD602E3AC10Fd3De12)).
 - Account: on first visit the app creates a Studio test key and keeps it in the browser's local storage. It holds no real funds and Studio transactions need no gas.
 
 ## Try it (about 2 minutes)
