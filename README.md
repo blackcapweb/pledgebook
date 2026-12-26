@@ -14,7 +14,7 @@ The Intelligent Contract, its tests and the consensus design are in [blackcapweb
 
 - Static site: `index.html`, `style.css`, `app.js`, `logo.svg`. No build step and no backend.
 - [`genlayer-js`](https://www.npmjs.com/package/genlayer-js) (loaded as an ES module) reads with `readContract` (`list_pledges`, `pledge_count`, `get_pledge`, `get_record`) and writes with `writeContract` (`make_pledge`, `submit_evidence`, `mark_broken`, `withdraw`), then waits for the `ACCEPTED` receipt.
-- Network: GenLayer Studio (studionet). Contract `0xC9a7317f29C205BbeD51beaD602E3AC10Fd3De12` ([explorer](https://explorer-studio.genlayer.com/address/0xC9a7317f29C205BbeD51beaD602E3AC10Fd3De12)).
+- Network: GenLayer Studio (studionet). Contract `0x35b47Fc6C933880594b5476C016660964A8641CB` ([explorer](https://explorer-studio.genlayer.com/address/0x35b47Fc6C933880594b5476C016660964A8641CB)).
 - Account: on first visit the app creates a Studio test key and keeps it in the browser's local storage. It holds no real funds and Studio transactions need no gas.
 
 ## Try it (about 2 minutes)

@@ -1,7 +1,7 @@
 import { createClient, createAccount, generatePrivateKey } from "https://esm.sh/genlayer-js@2.2.1";
 import { studionet } from "https://esm.sh/genlayer-js@2.2.1/chains";
 
-const CONTRACT = "0xC9a7317f29C205BbeD51beaD602E3AC10Fd3De12";
+const CONTRACT = "0x35b47Fc6C933880594b5476C016660964A8641CB";
 const EXPLORER = "https://explorer-studio.genlayer.com";
 const PAGE = 20;
 
