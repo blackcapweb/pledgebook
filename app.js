@@ -65,17 +65,26 @@ function phase(p) {
   return "overdue";
 }
 
-let rows = [], loaded = 0, total = 0;
+let rows = [], loaded = 0, total = 0, loadNo = 0;
 
 async function load(reset = true) {
+  const no = ++loadNo;   // only the latest load may change the list
+  $("#more").disabled = true;
   if (reset) { rows = []; loaded = 0; $("#list").innerHTML = '<p class="muted"><span class="spin"></span>Loading pledges from GenLayer…</p>'; }
   try {
-    total = await read("pledge_count");
+    const count = await read("pledge_count");
     const batch = await read("list_pledges", [loaded, PAGE]);
-    rows = rows.concat(batch); loaded += batch.length;
+    if (no !== loadNo) return;
+    total = count; loaded += batch.length;
+    // newest first: a pledge made since the last page moves the rest down, so one can come twice
+    rows = rows.concat(batch.filter((p) => !rows.some((q) => q.id === p.id)));
     render();
   } catch (e) {
-    $("#list").innerHTML = `<p class="muted">Could not reach GenLayer Studio: ${esc(failMsg(e))}</p>`;
+    if (no !== loadNo) return;
+    if (rows.length) toast("Could not load more pledges: " + esc(failMsg(e)), 9000);   // keep what is already shown
+    else $("#list").innerHTML = `<p class="muted">Could not reach GenLayer Studio: ${esc(failMsg(e))}</p>`;
+  } finally {
+    if (no === loadNo) $("#more").disabled = false;
   }
 }
 
@@ -83,7 +92,10 @@ function render() {
   const f = $("#filter").value;
   const shown = rows.filter((p) => f === "all" || (f === "mine" ? p.owner.toLowerCase() === me : f === "open" ? p.status === "open" : p.status === f));
   $("#more").hidden = loaded >= total;
-  if (!shown.length) { $("#list").innerHTML = '<p class="muted">No pledges here yet.</p>'; return; }
+  if (!shown.length) {
+    $("#list").innerHTML = `<p class="muted">${loaded < total ? `None in the newest ${loaded} of ${total} pledges. Load more to look further back.` : "No pledges here yet."}</p>`;
+    return;
+  }
   $("#list").innerHTML = shown.map(card).join("");
 }
 
@@ -128,9 +140,10 @@ $("#newForm").addEventListener("submit", (ev) => {
   const deadline = Math.floor(new Date(f.get("deadline")).getTime() / 1000);
   const id = f.get("id").trim();
   busy(ev.submitter, async () => {
+    if (await read("get_pledge", [id]).catch(() => null)) throw new Error(`The id "${id}" is already taken. Choose another one.`);
     const { link } = await write("make_pledge", [id, f.get("statement").trim(), f.get("prefix").trim(), deadline, Number(f.get("grace"))], "Pledge");
     const p = await read("get_pledge", [id]).catch(() => null);
-    if (!p) throw new Error("The pledge was not stored (check the id, prefix and deadline). " + link);
+    if (!p || p.owner.toLowerCase() !== me) throw new Error("The pledge was not stored (check the id, prefix and deadline).");
     toast(`Pledge <b>${esc(id)}</b> is on GenLayer. ${link}`, 9000);
     ev.target.reset(); load();
   });
@@ -151,11 +164,19 @@ $("#list").addEventListener("submit", (ev) => {
   });
 });
 
+// an accepted transaction can still be refused by the contract, so read the pledge back before saying it worked
+async function settled(id, html) {
+  const p = await read("get_pledge", [id]);
+  load();
+  if (p.status !== "broken") throw new Error("The contract refused it, the pledge is unchanged.");
+  toast(html, 8000);
+}
+
 $("#list").addEventListener("click", (ev) => {
   const br = ev.target.dataset.br, wd = ev.target.dataset.wd;
-  if (br) busy(ev.target, async () => { const { link } = await write("mark_broken", [br], "Recording broken pledge"); toast(`Recorded. ${link}`, 8000); load(); });
+  if (br) busy(ev.target, async () => { const { link } = await write("mark_broken", [br], "Recording broken pledge"); await settled(br, `Recorded. ${link}`); });
   if (wd && confirm("Withdrawing counts as a broken pledge on your record. Continue?"))
-    busy(ev.target, async () => { const { link } = await write("withdraw", [wd], "Withdrawing"); toast(`Withdrawn. ${link}`, 8000); load(); });
+    busy(ev.target, async () => { const { link } = await write("withdraw", [wd], "Withdrawing"); await settled(wd, `Withdrawn. ${link}`); });
 });
 
 $("#recForm").addEventListener("submit", async (ev) => {
